@@ -32,6 +32,13 @@ jobs:
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           mkdir -p bins
           gh release download "$tag" -p 'expiry-radar-*' -D bins
+          # The release also carries a .cdx.json (SBOM) and .vex.json
+          # sidecar per binary, which also match the expiry-radar-*
+          # pattern above. govulncheck can't read those as executables
+          # ("unrecognized binary format"), and vulncheck-binaries.sh
+          # treats any scan error as a failure — so without this, every
+          # run "finds" nothing but misread JSON files.
+          rm -f bins/*.cdx.json bins/*.vex.json
           for img in collector agent; do
             for arch in amd64 arm64; do
               ref=ghcr.io/joao-paulino/expiry-radar-$img:latest
